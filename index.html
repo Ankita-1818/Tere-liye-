@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Birthday Magic</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root { --pink: #ff4d6d; --dark-pink: #c9184a; --cake: #ffd166; }
+        body { margin: 0; font-family: 'Poppins', sans-serif; background: #fff0f3; overflow-x: hidden; text-align: center; }
+        .page { display: none; min-height: 100vh; width: 100%; flex-direction: column; align-items: center; justify-content: center; padding: 20px; box-sizing: border-box; }
+        .active { display: flex; }
+        .stylish { font-family: 'Dancing Script', cursive; color: var(--pink); }
+
+        /* Rotating Box */
+        .box-container { position: relative; width: 250px; height: 250px; display: flex; align-items: center; justify-content: center; margin: 20px auto; }
+        .rotating-border { position: absolute; width: 100%; height: 100%; border: 6px dashed var(--pink); border-radius: 40px; animation: spin 10s linear infinite; }
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        .static-msg { position: relative; z-index: 5; font-weight: bold; color: var(--dark-pink); width: 180px; }
+
+        /* Cake & Candle Fix */
+        .cake-body { position: relative; width: 200px; display: flex; flex-direction: column; align-items: center; margin-top: 50px; }
+        .layer { background: var(--cake); border-radius: 10px 10px 0 0; border: 2px solid #e9c46a; }
+        .l-bot { width: 160px; height: 60px; }
+        .l-top { width: 110px; height: 50px; position: relative; margin-bottom: -2px; }
+        .candle-stick { width: 10px; height: 35px; background: #ff758f; position: absolute; top: -35px; left: 50%; transform: translateX(-50%); display: none; border-radius: 4px; }
+        .flame { width: 12px; height: 18px; background: orange; border-radius: 50%; position: absolute; top: -18px; left: -1px; display: none; box-shadow: 0 0 10px yellow; }
+
+        /* Detailed Girl Figure */
+        .girl-container { position: relative; width: 100px; height: 160px; }
+        .g-head { width: 35px; height: 35px; background: #ffe5d9; border-radius: 50%; margin: 0 auto; position: relative; border: 1px solid #d4a373; }
+        .eye { width: 4px; height: 4px; background: black; border-radius: 50%; position: absolute; top: 12px; }
+        .eye.l { left: 8px; } .eye.r { right: 8px; }
+        .nose { width: 3px; height: 4px; background: #f08080; position: absolute; top: 18px; left: 16px; border-radius: 50%; }
+        .mouth { width: 10px; height: 5px; border-bottom: 2px solid #c9184a; position: absolute; top: 22px; left: 12px; border-radius: 50%; }
+        .ear { width: 6px; height: 8px; background: #ffe5d9; position: absolute; top: 15px; border-radius: 50%; }
+        .ear.l { left: -4px; } .ear.r { right: -4px; }
+        .g-dress { width: 55px; height: 75px; background: var(--pink); border-radius: 15px 15px 0 0; margin: 2px auto; position: relative; }
+        .g-hand { width: 8px; height: 40px; background: #ffe5d9; position: absolute; top: 5px; }
+        .g-hand.l { left: -10px; transform: rotate(30deg); }
+        .g-hand.r { right: -10px; transform: rotate(-30deg); }
+        .bouquet { position: absolute; left: -20px; bottom: -5px; font-size: 20px; }
+        .gift-box { position: absolute; right: -25px; bottom: -5px; font-size: 30px; cursor: pointer; }
+
+        /* Card Layout */
+        .card-main { width: 95%; max-width: 650px; background: white; border-radius: 20px; padding: 25px; display: flex; flex-direction: column; position: relative; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        .split { display: none; flex-direction: row; gap: 20px; align-items: flex-start; text-align: left; }
+        .left-side { flex: 1; display: flex; flex-direction: column; align-items: center; border-right: 1px solid #ddd; padding-right: 15px; }
+        .right-side { flex: 1.5; font-size: 13px; color: #333; line-height: 1.6; }
+
+        /* Envelopes */
+        .env-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .env-card { width: 140px; height: 90px; background: #ff85a1; border-radius: 5px; position: relative; cursor: pointer; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; }
+        .env-card::before { content: ""; position: absolute; top: 0; left: 0; border-left: 70px solid transparent; border-right: 70px solid transparent; border-top: 45px solid var(--dark-pink); }
+
+        button { background: var(--pink); color: white; border: none; padding: 12px 25px; border-radius: 30px; cursor: pointer; margin: 10px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div id="p1" class="page active">
+        <h1 class="stylish" style="font-size: 3.5rem;">Sweet Login</h1>
+        <input type="text" placeholder="aapka ka pyara naam" style="padding: 15px; border-radius: 15px; border: 2px solid var(--pink); width: 240px;">
+        <button onclick="nav(2)">Login</button>
+    </div>
+
+    <div id="p2" class="page">
+        <div class="box-container"><div class="rotating-border"></div><div class="static-msg">there's a surprise for u</div></div>
+        <div style="display:flex;"><button onclick="nav(4)">Yes</button><button onclick="nav(3)">No</button></div>
+    </div>
+
+    <div id="p3" class="page">
+        <img src="Billu.jpg" style="width: 260px; border-radius: 20px;">
+        <p>bada mehnat kiya hai maine isliye chal ja waapis aur dekh nakhre baad mein krna</p>
+        <button onclick="nav(2)">Back</button>
+    </div>
+
+    <div id="p4" class="page">
+        <div class="box-container"><div class="rotating-border"></div><div class="static-msg stylish" style="font-size: 1.8rem;">Happy Birthday sir jii</div></div>
+        <button onclick="nav(5)">Click to see surprise</button>
+    </div>
+
+    <div id="p5" class="page">
+        <h1 class="stylish">Magical Cake</h1>
+        <div class="cake-body">
+            <div class="l-top layer"><div class="candle-stick" id="cnd"><div class="flame" id="flm"></div></div></div>
+            <div class="l-bot layer"></div>
+        </div>
+        <div id="cd-text" class="stylish" style="font-size: 3rem; height: 60px;"></div>
+        <div id="cake-btns">
+            <button onclick="document.getElementById('cnd').style.display='block'; this.style.display='none'; document.getElementById('b2').style.display='inline'">Candles</button>
+            <button id="b2" style="display:none" onclick="document.getElementById('flm').style.display='block'; this.style.display='none'; document.getElementById('b3').style.display='inline'">Light</button>
+            <button id="b3" style="display:none" onclick="startCD()">Make a Wish</button>
+            <button id="b4" style="display:none" onclick="document.getElementById('flm').style.display='none'; this.style.display='none'; document.getElementById('b5').style.display='inline'">Blow</button>
+            <button id="b5" style="display:none" onclick="confetti(); this.style.display='none'; document.getElementById('b6').style.display='inline'">Celebrate</button>
+            <button id="b6" style="display:none" onclick="nav(6)">Begin Magic</button>
+        </div>
+    </div>
+
+    <div id="p6" class="page" style="background: black;">
+        <h1 class="stylish" style="color: white; font-size: 3.5rem;">Happy Birthday Sir Jii</h1>
+        <button onclick="nav(7)">celebrate our love</button>
+    </div>
+
+    <div id="p7" class="page">
+        <div class="card-main">
+            <img src="Lomri.png" id="lomri" style="position:absolute; bottom:10px; right:10px; width:80px; border-radius:10px; border:2px solid white;">
+            <div id="c-front"><h2 class="stylish">happy birthday my boy</h2><button onclick="openC()">Open Me</button></div>
+            <div id="c-inner" class="split">
+                <div class="left-side">
+                    <div class="girl-container">
+                        <div class="g-head"><div class="eye l"></div><div class="eye r"></div><div class="nose"></div><div class="mouth"></div><div class="ear l"></div><div class="ear r"></div></div>
+                        <div class="g-dress"><div class="g-hand l"><div class="bouquet">💐</div></div><div class="g-hand r"><div class="gift-box" onclick="nav(8)">🎁</div></div></div>
+                    </div>
+                    <p style="font-size: 9px; font-weight: bold; margin-top: 10px;">tap on gift to see</p>
+                </div>
+                <div class="right-side">
+                    <p>your are someone i found as a stranger, but today you are a part of my heart, you're my happiness , whenever i need someone to share my feelings with i look up to you... (full paragraph here) ... zindagi hi sawar gayi meri jaisi dost jo mil gayi aapko</p>
+                    <button onclick="nav(9)">let's go to next page</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="p8" class="page"><video id="v8" width="300" controls><source src="Best.mp4"></video><p>tmhare liye duniya ka best gift toh main hii hoon</p><button onclick="stopV(7, 'v8')">Back</button></div>
+
+    <div id="p9" class="page">
+        <h1 class="stylish">For You</h1>
+        <div class="env-grid">
+            <div class="env-card" onclick="nav(10)">#1</div><div class="env-card" onclick="nav(11)">#2</div>
+            <div class="env-card" onclick="nav(12)">#3</div><div class="env-card" onclick="nav(13)">#4</div>
+        </div>
+        <button onclick="nav(14)">Next</button>
+    </div>
+
+    <div id="p10" class="page"><video id="v10" width="280" controls><source src="Aalsi paara.mp4"></video><div onclick="confetti()" style="font-size:40px">❤️</div><button onclick="stopV(9, 'v10')">Back</button></div>
+    <div id="p11" class="page"><video id="v11" width="280" controls><source src="Bad boy.mp4"></video><div onclick="confetti()" style="font-size:40px">❤️</div><button onclick="stopV(9, 'v11')">Back</button></div>
+    <div id="p12" class="page"><video id="v12" width="280" controls><source src="Him.mp4"></video><div onclick="confetti()" style="font-size:40px">❤️</div><button onclick="stopV(9, 'v12')">Back</button></div>
+    <div id="p13" class="page"><video id="v13" width="280" controls><source src="Kutta.mp4"></video><div onclick="heartBurst()" style="font-size:40px">❤️</div><button onclick="stopV(9, 'v13')">Back</button></div>
+
+    <div id="p14" class="page"><h2 class="stylish">end of a toipc in our chapter</h2><h3 class="stylish" style="color:#555">but this chapter will last forever!!!!</h3></div>
+
+    <script>
+        function nav(n) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById('p' + n).classList.add('active');
+            if(n === 6) { skyShots(); }
+        }
+        function stopV(n, id) { const v = document.getElementById(id); v.pause(); v.currentTime = 0; nav(n); }
+        function startCD() {
+            let s = 5; document.getElementById('b3').style.display='none';
+            let t = setInterval(() => {
+                document.getElementById('cd-text').innerText = s;
+                if(s <= 0) { clearInterval(t); document.getElementById('cd-text').innerText = ""; document.getElementById('b4').style.display='inline'; }
+                s--;
+            }, 1000);
+        }
+        function skyShots() {
+            var duration = 5 * 1000;
+            var animationEnd = Date.now() + duration;
+            var defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0 };
+            var interval = setInterval(function() {
+                var timeLeft = animationEnd - Date.now();
+                if (timeLeft <= 0) { return clearInterval(interval); }
+                var particleCount = 50 * (timeLeft / duration);
+                confetti(Object.assign({}, defaults, { particleCount, origin: { x: Math.random(), y: Math.random() - 0.2 } }));
+            }, 250);
+        }
+        function openC() { document.getElementById('lomri').style.display='none'; document.getElementById('c-front').style.display='none'; document.getElementById('c-inner').style.display='flex'; }
+        function heartBurst() { confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 }, colors: ['#ff4d6d', '#ff0000'] }); }
+    </script>
+</body>
+</html>
